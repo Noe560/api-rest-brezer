@@ -1,0 +1,887 @@
+{
+	"info": {
+		"_postman_id": "breeze-api-collection",
+		"name": "Laravel Breeze API - Pruebas Completas",
+		"description": "Colección completa de pruebas para Laravel Breeze API con Sanctum",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Autenticación",
+			"item": [
+				{
+					"name": "Registro de Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Validación de código HTTP",
+									"pm.test(\"Código 201 para creación\", () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Validación de estructura JSON",
+									"pm.test(\"El JSON contiene token\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"token\");",
+									"});",
+									"",
+									"pm.test(\"El JSON contiene datos del usuario\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"user\");",
+									"    pm.expect(json.user).to.have.property(\"id\");",
+									"    pm.expect(json.user).to.have.property(\"email\");",
+									"    pm.expect(json.user).to.have.property(\"name\");",
+									"});",
+									"",
+									"// Guardar token automáticamente",
+									"if (pm.response.code === 201) {",
+									"    const json = pm.response.json();",
+									"    pm.environment.set(\"token\", json.token);",
+									"    pm.environment.set(\"user_id\", json.user.id);",
+									"    console.log(\"Token guardado:\", json.token);",
+									"}",
+									"",
+									"// Validación de tiempo de respuesta",
+									"pm.test(\"Tiempo de respuesta < 1000ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Usuario Test\",\n    \"email\": \"test@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": ["{{base_url}}"],
+							"path": ["register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Registro - Datos Inválidos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 422 para validación\", () => {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test(\"Contiene errores de validación\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"errors\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"\",\n    \"email\": \"correo-invalido\",\n    \"password\": \"123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": ["{{base_url}}"],
+							"path": ["register"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Contiene token de autenticación\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"token\");",
+									"});",
+									"",
+									"// Guardar token",
+									"if (pm.response.code === 200) {",
+									"    const json = pm.response.json();",
+									"    pm.environment.set(\"token\", json.token);",
+									"    console.log(\"Token de login guardado\");",
+									"}",
+									"",
+									"pm.test(\"Tiempo de respuesta < 500ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"test@example.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Credenciales Incorrectas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 422 para credenciales incorrectas\", () => {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test(\"Mensaje de error presente\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"message\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"test@example.com\",\n    \"password\": \"password_incorrecta\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Usuario Autenticado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Contiene datos del usuario\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"id\");",
+									"    pm.expect(json).to.have.property(\"email\");",
+									"    pm.expect(json).to.have.property(\"name\");",
+									"});",
+									"",
+									"pm.test(\"No contiene campos sensibles\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.not.have.property(\"password\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/user",
+							"host": ["{{base_url}}"],
+							"path": ["user"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Mensaje de confirmación\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"message\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": ["{{base_url}}"],
+							"path": ["logout"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Pruebas de Seguridad",
+			"item": [
+				{
+					"name": "Acceso sin Token (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 401 sin token\", () => {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"",
+									"pm.test(\"Mensaje de no autenticado\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"message\");",
+									"    pm.expect(json.message).to.include(\"Unauthenticated\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/user",
+							"host": ["{{base_url}}"],
+							"path": ["user"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Token Inválido (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 401 con token inválido\", () => {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer token_invalido_12345"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/user",
+							"host": ["{{base_url}}"],
+							"path": ["user"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Inyección SQL en Email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Sistema rechaza inyección SQL\", () => {",
+									"    pm.expect(pm.response.code).to.be.oneOf([422, 401]);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin' OR '1'='1\",\n    \"password\": \"test\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. CRUD de Tareas",
+			"item": [
+				{
+					"name": "Listar Todas las Tareas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Respuesta es un array\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.be.an('array');",
+									"});",
+									"",
+									"pm.test(\"Tiempo de respuesta < 500ms\", () => {",
+									"    pm.expect(pm.response.responseTime).to.be.below(500);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/tasks",
+							"host": ["{{base_url}}"],
+							"path": ["tasks"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Nueva Tarea",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 201 para creación\", () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Tarea contiene ID\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"id\");",
+									"    pm.environment.set(\"task_id\", json.id);",
+									"});",
+									"",
+									"pm.test(\"Validar estructura de la tarea\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"title\");",
+									"    pm.expect(json).to.have.property(\"description\");",
+									"    pm.expect(json).to.have.property(\"status\");",
+									"    pm.expect(json).to.have.property(\"user_id\");",
+									"});",
+									"",
+									"pm.test(\"Status por defecto es 'pending'\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.status).to.eql(\"pending\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Completar pruebas de API\",\n    \"description\": \"Ejecutar todas las pruebas en Postman\",\n    \"status\": \"pending\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tasks",
+							"host": ["{{base_url}}"],
+							"path": ["tasks"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Tarea - Datos Inválidos",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 422 para validación\", () => {",
+									"    pm.response.to.have.status(422);",
+									"});",
+									"",
+									"pm.test(\"Contiene errores de validación\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"errors\");",
+									"    pm.expect(json.errors).to.have.property(\"title\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"description\": \"Tarea sin título\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tasks",
+							"host": ["{{base_url}}"],
+							"path": ["tasks"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Tarea Específica",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Tarea contiene todos los campos\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"id\");",
+									"    pm.expect(json).to.have.property(\"title\");",
+									"    pm.expect(json).to.have.property(\"user_id\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/tasks/{{task_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["tasks", "{{task_id}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Tarea",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Tarea actualizada correctamente\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.status).to.eql(\"completed\");",
+									"});",
+									"",
+									"pm.test(\"Campo updated_at modificado\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.updated_at).to.exist;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Pruebas completadas\",\n    \"status\": \"completed\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tasks/{{task_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["tasks", "{{task_id}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Tarea",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Mensaje de confirmación\", () => {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"message\");",
+									"    pm.expect(json.message).to.include(\"deleted\");",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/tasks/{{task_id}}",
+							"host": ["{{base_url}}"],
+							"path": ["tasks", "{{task_id}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Pruebas de Contrato",
+			"item": [
+				{
+					"name": "Verificar Esquema de Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Usuario tiene estructura correcta\", () => {",
+									"    const schema = {",
+									"        type: \"object\",",
+									"        required: [\"id\", \"name\", \"email\", \"created_at\", \"updated_at\"],",
+									"        properties: {",
+									"            id: { type: \"number\" },",
+									"            name: { type: \"string\" },",
+									"            email: { type: \"string\" },",
+									"            email_verified_at: { type: [\"string\", \"null\"] },",
+									"            created_at: { type: \"string\" },",
+									"            updated_at: { type: \"string\" }",
+									"        }",
+									"    };",
+									"    ",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"id\").that.is.a(\"number\");",
+									"    pm.expect(json).to.have.property(\"email\").that.is.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"No contiene campos no documentados\", () => {",
+									"    const json = pm.response.json();",
+									"    const allowedKeys = [\"id\", \"name\", \"email\", \"email_verified_at\", \"created_at\", \"updated_at\"];",
+									"    Object.keys(json).forEach(key => {",
+									"        pm.expect(allowedKeys).to.include(key);",
+									"    });",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/user",
+							"host": ["{{base_url}}"],
+							"path": ["user"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verificar Esquema de Tarea",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Tarea tiene estructura correcta\", () => {",
+									"    const json = pm.response.json();",
+									"    ",
+									"    pm.expect(json).to.have.property(\"id\").that.is.a(\"number\");",
+									"    pm.expect(json).to.have.property(\"user_id\").that.is.a(\"number\");",
+									"    pm.expect(json).to.have.property(\"title\").that.is.a(\"string\");",
+									"    pm.expect(json).to.have.property(\"status\").that.is.a(\"string\");",
+									"    pm.expect(json).to.have.property(\"created_at\").that.is.a(\"string\");",
+									"    pm.expect(json).to.have.property(\"updated_at\").that.is.a(\"string\");",
+									"});",
+									"",
+									"pm.test(\"Status es un valor válido\", () => {",
+									"    const json = pm.response.json();",
+									"    const validStatuses = [\"pending\", \"in_progress\", \"completed\"];",
+									"    pm.expect(validStatuses).to.include(json.status);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Verificar esquema\",\n    \"description\": \"Prueba de contrato\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tasks",
+							"host": ["{{base_url}}"],
+							"path": ["tasks"]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Script global que se ejecuta antes de cada petición",
+					"console.log(\"Ejecutando petición:\", pm.info.requestName);"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Script global que se ejecuta después de cada petición",
+					"console.log(\"Respuesta recibida en:\", pm.response.responseTime + \"ms\");"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "user_id",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "task_id",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
